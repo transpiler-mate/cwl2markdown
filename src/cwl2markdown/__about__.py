@@ -14,4 +14,4 @@
 
 """Package metadata for CWL 2 Markdown."""
 
-__version__ = "0.2.3"
+__version__ = "0.3.0"
