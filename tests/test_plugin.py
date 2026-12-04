@@ -18,6 +18,7 @@ from datetime import date
 from typing import TYPE_CHECKING
 from unittest.mock import Mock
 
+import pytest
 from cwl_utils.parser import cwl_v1_2
 from pydantic import AnyUrl
 from transpiler_mate.api import (
@@ -126,7 +127,10 @@ def test_type_to_string_renders_python_unions() -> None:
     )
 
 
-def test_plugin_renders_markdown_without_jinja_filename_suffix(tmp_path: Path) -> None:
+@pytest.mark.parametrize("optional_metadata", [True, False])
+def test_plugin_renders_markdown_without_jinja_filename_suffix(
+    tmp_path: Path, optional_metadata: bool
+) -> None:
     workflow = cwl_v1_2.Workflow(
         id="example-workflow", cwlVersion="v1.2", inputs=[], outputs=[], steps=[]
     )
@@ -140,6 +144,10 @@ def test_plugin_renders_markdown_without_jinja_filename_suffix(tmp_path: Path) -
         publisher=Organization(name="Example Organization"),
         author=_person("Alice"),
     )
+    if not optional_metadata:
+        metadata.publisher = None
+        metadata.software_help = None
+        metadata.author = Person(name="Ada Lovelace", email="ada@example.org")
     context = TranspilerContext(
         source=AnyUrl("https://example.org/workflow.cwl"),
         metadata=metadata,
@@ -158,3 +166,7 @@ def test_plugin_renders_markdown_without_jinja_filename_suffix(tmp_path: Path) -
     assert "A minimal workflow for documentation." in markdown
     assert "## example-workflow" in markdown
     assert "[Workflow](https://www.commonwl.org/v1.2/Workflow.html#Workflow)" in markdown
+
+    if not optional_metadata:
+        assert "Ada Lovelace" in markdown
+        assert "Copyright" not in markdown

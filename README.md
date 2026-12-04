@@ -24,6 +24,10 @@ limitations under the License.
 CWL to Markdown Transpiler-Mate plugin. It generates one Markdown page per CWL
 workflow and renders document-level Schema.org `SoftwareApplication` metadata.
 
+> [!IMPORTANT]
+> Starting with version 0.3.0, Python 3.10 support has been removed because it has
+> reached end of life (EOL). Python 3.15 is now supported.
+
 ## Quick start
 
 Install the plugin and runtime in the same Python environment:
